@@ -4,7 +4,8 @@ Immich TV: an Android TV app (Kotlin, Compose for TV) for a Chromecast with Goog
 
 ## Working on the app
 - **Build and test only in Docker:** `./build.sh ./gradlew --console=plain testDebugUnitTest koverVerifyDebug lintDebug assembleDebug` is what CI runs. Nothing is installed on the desktop apart from `adb`.
-- **On the TV:** `./build.sh install` builds, installs over adb and opens the app. The TV's address is `TV_ADB` in `~/.config/immich-tv/verify.env`.
+- **On the TV:** `./build.sh install` builds, installs over adb and opens the app. The TV's address is `TV_ADB` in `~/.config/immich-tv/verify.env`. The TV runs the release build from Obtainium (`…immichtv`, release key); the debug build is `…immichtv.debug` ("Immich TV (debug)"), installs next to it and has its own settings, so its first run opens on Setup. Never uninstall the release to make room. `adb connect` refused → Network debugging is off on the TV (Developer options).
+- **The TV is shared:** an install brings the app to the front over whatever the household is watching. Outside a pipeline, ask before `./build.sh install`; a pipeline's self-verification keeps the visit short and ends on HOME.
 - **Release:** commit to `main`, push, then `git tag vX.Y.Z && git push origin vX.Y.Z`. The Release workflow builds the signed APK and publishes it; wait for the run with `gh run watch` and check the APK is on the release. The TV updates from GitHub Releases through Obtainium.
 - **Signing key:** kept outside the repo in `~/.config/immich-tv/` and given to the Release workflow as the `RELEASE_KEYSTORE_B64` and `RELEASE_KEYSTORE_PASSWORD` secrets. Never print, move or regenerate it without asking: a new key forces the installed copy to be uninstalled before it can update.
 - A bug fix comes with a test that fails without it.

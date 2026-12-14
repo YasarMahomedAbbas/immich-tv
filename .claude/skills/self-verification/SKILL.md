@@ -71,13 +71,44 @@ it, re-run step 2.
 
 Only when the diff changes something the user sees or the app's behaviour on the device.
 
+**Preflight, before building anything for the TV:**
+
 ```bash
-adb connect "$TV_ADB"            # "connected" or "already connected"; anything else → not run
-./build.sh install               # builds, installs, opens the app
+adb connect "$TV_ADB"                       # "connected" or "already connected"
+adb -s "$TV_ADB" get-state                  # "device"; "unauthorized" → allow the prompt on the TV
+adb -s "$TV_ADB" shell pm list packages io.github.yasarmahomedabbas.immichtv
 ```
 
-Unreachable or unauthorised → `TV: not run (<why>)`, the steps go to "Not self-verifiable",
-and go on. The TV may be asleep: `adb -s "$TV_ADB" shell input keyevent WAKEUP` first.
+- `connect` fails or times out (`Connection refused`, `No route to host`): the TV is off, asleep
+  in deep standby, or its network debugging was switched off. Record `TV: not run (adb: <error>;
+  turn on Settings → System → Developer options → Network debugging)` and go on. Don't retry in
+  a loop.
+- The package list shows what's there: `…immichtv` is the release build Obtainium installs,
+  signed with the release key; `…immichtv.debug` is ours. The debug build has its own package
+  (`applicationIdSuffix ".debug"`), so it installs next to the release. Never uninstall the
+  release, and never build or install with the release key.
+
+```bash
+./build.sh install                          # builds, installs …immichtv.debug, opens it
+```
+
+An install error (`INSTALL_FAILED_*`) is recorded with its message as `TV: not run (<error>)`;
+don't work around it by touching the release.
+
+The debug app keeps its own settings, so on its first install it opens on Setup. Fill it in
+from `verify.env` without printing the key (it shows on the TV only while typed):
+
+```bash
+adb -s "$TV_ADB" shell input text "$IMMICH_URL"        # with the address field focused
+adb -s "$TV_ADB" shell input keyevent DPAD_DOWN
+adb -s "$TV_ADB" shell input text "$IMMICH_API_KEY"    # the API key field
+```
+
+then move to the connect button and press DPAD_CENTER. Settings survive later installs.
+
+The TV is the household's: the install brings the app to the front over whatever is on. Keep
+the visit short and always end on HOME (below). The TV may be asleep:
+`adb -s "$TV_ADB" shell input keyevent WAKEUP` first.
 
 Drive each path the checklist's *On the TV* line names, with the remote's keys:
 
@@ -92,7 +123,7 @@ put it, nothing is cut off at the edges, text is readable. For the slideshow, ta
 screenshots a few seconds apart to see it advance. Also check the app hasn't crashed:
 
 ```bash
-adb -s "$TV_ADB" logcat -d -t 300 '*:E' | rg -i 'immichtv|AndroidRuntime'
+adb -s "$TV_ADB" logcat -d -t 300 '*:E' | rg -i 'immichtv|AndroidRuntime'   # matches the .debug package too
 ```
 
 Screenshots stay in the scratchpad; they show the household's photos and are never committed
