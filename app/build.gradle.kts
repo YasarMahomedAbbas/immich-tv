@@ -20,6 +20,7 @@ android {
         // CI passes these from the git tag; local builds get a dev version.
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
         versionName = providers.gradleProperty("versionName").orNull ?: "0.0.0-dev"
+        manifestPlaceholders["appLabel"] = "Immich TV"
     }
 
     signingConfigs {
@@ -34,6 +35,13 @@ android {
     }
 
     buildTypes {
+        // The TV runs the release build from Obtainium, signed with the release key. A debug
+        // build under the same package can't install over it, so it gets its own package and
+        // launcher name and installs next to it, with its own settings.
+        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "Immich TV (debug)"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")

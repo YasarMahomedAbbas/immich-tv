@@ -3,6 +3,7 @@
 #   ./build.sh                      -> ./gradlew assembleDebug
 #   ./build.sh ./gradlew test       -> any other command
 #   ./build.sh install              -> build, then adb install and open it on the TV
+#                                      (the debug build, package ...immichtv.debug, next to the release)
 # The TV's adb address comes from TV_ADB, else from ~/.config/immich-tv/verify.env.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -34,5 +35,5 @@ if $install; then
   : "${TV_ADB:?set TV_ADB=<tv-ip>:5555 or add it to $env_file}"
   adb connect "$TV_ADB" > /dev/null
   adb -s "$TV_ADB" install -r app/build/outputs/apk/debug/app-debug.apk
-  adb -s "$TV_ADB" shell am start -n io.github.yasarmahomedabbas.immichtv/.MainActivity > /dev/null
+  adb -s "$TV_ADB" shell am start -n io.github.yasarmahomedabbas.immichtv.debug/io.github.yasarmahomedabbas.immichtv.MainActivity > /dev/null
 fi

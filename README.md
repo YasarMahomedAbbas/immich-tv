@@ -59,6 +59,8 @@ Any change to an Immich call follows the API of the server's version (see `CLAUD
 
 There's no toolchain to install: the JDK, Android SDK and Gradle live in a Docker image (`docker/Dockerfile`). Only `adb` is needed on the host, to reach the TV.
 
+The debug build has its own package, `io.github.yasarmahomedabbas.immichtv.debug`, and shows as **Immich TV (debug)** in the launcher, so it installs next to the release from Obtainium instead of clashing with its signature. It keeps its own settings: its first run asks for the server again.
+
 ```sh
 ./build.sh                                     # debug APK in app/build/outputs/apk/debug/
 ./build.sh ./gradlew testDebugUnitTest         # unit tests
@@ -66,7 +68,7 @@ There's no toolchain to install: the JDK, Android SDK and Gradle live in a Docke
 TV_ADB=<tv-ip>:5555 ./build.sh install         # build, install on the TV and open it
 ```
 
-To reach the Chromecast over the network: Settings → System → About → click **Android TV OS build** seven times, then Settings → System → Developer options → turn on **USB debugging**. The first `adb connect` shows a prompt on the TV; allow it and tick "Always allow".
+To reach the Chromecast over the network: Settings → System → About → click **Android TV OS build** seven times, then Settings → System → Developer options → turn on **USB debugging** and **Network debugging** (`adb connect` is refused while Network debugging is off). The first `adb connect` shows a prompt on the TV; allow it and tick "Always allow".
 
 Tests cover the domain and data layers and the ViewModels, with the HTTP client tested against MockWebServer. `HomeFocusTest`, `PhotoGridFocusTest`, `AlbumGridFocusTest`, `AlbumFocusTest` and `AlbumPhotosFocusTest` press real keys through the top menu, the Home page, the Photos and Albums grids, an album's page and its photo grid under Robolectric. CI fails when line coverage drops below 80%. Compose screens aren't counted.
 
